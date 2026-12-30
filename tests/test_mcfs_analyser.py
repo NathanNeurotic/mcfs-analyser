@@ -530,8 +530,12 @@ class TestMcfsAnalysis(unittest.TestCase):
         self.assertTrue((out_dir / "good.mcd_report.txt").is_file())
 
     def test_gui_helpers_and_cli_gui_flag(self) -> None:
+        from mcfs import APP_AUTHOR, APP_AUTHOR_URL
         from mcfs.cli import build_argument_parser
         from mcfs.gui import build_entry_row, build_issue_rows, build_overview_text
+
+        self.assertEqual(APP_AUTHOR, "Berion")
+        self.assertEqual(APP_AUTHOR_URL, "https://www.psx-place.com/members/berion.1431/#about")
 
         parser = build_argument_parser()
         parsed = parser.parse_args(["--gui"])
@@ -544,8 +548,18 @@ class TestMcfsAnalysis(unittest.TestCase):
 
         overview = build_overview_text(res)
         self.assertIn(APP_TITLE, overview)
+        self.assertIn(APP_AUTHOR, overview)
+        self.assertIn(APP_AUTHOR_URL, overview)
         self.assertIn("Strictly Read-Only", overview)
         self.assertIn("VALID", overview)
+
+        text_rep = render_text_report(res)
+        self.assertIn(APP_AUTHOR, text_rep)
+        self.assertIn(APP_AUTHOR_URL, text_rep)
+
+        json_rep = json.loads(render_json_report(res))
+        self.assertEqual(json_rep["author"], APP_AUTHOR)
+        self.assertEqual(json_rep["author_url"], APP_AUTHOR_URL)
 
         issue_rows = build_issue_rows(res)
         self.assertTrue(all(len(row) == 5 for row in issue_rows))

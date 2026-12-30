@@ -739,8 +739,12 @@ class AnalysisResult:
     status: str = "UNKNOWN"
 
     def to_dict(self, full_tables: bool = False) -> dict[str, Any]:
+        from . import APP_AUTHOR, APP_AUTHOR_URL, APP_TITLE
+
         return {
-            "application": "MCFS Analyser v1.0",
+            "application": APP_TITLE,
+            "author": APP_AUTHOR,
+            "author_url": APP_AUTHOR_URL,
             "read_only": True,
             "source_path": self.source_path,
             "source_type": self.source_type,

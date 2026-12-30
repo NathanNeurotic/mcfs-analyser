@@ -12,7 +12,7 @@ import threading
 from pathlib import Path
 from typing import Optional
 
-from . import APP_TITLE
+from . import APP_AUTHOR, APP_AUTHOR_URL, APP_TITLE
 from .hex_format import format_offset, format_structure_section
 from .input_source import TargetSpec, resolve_input_targets
 from .models import AnalysisResult, DirectoryEntryData, DirectoryNode
@@ -31,6 +31,7 @@ def build_overview_text(result: AnalysisResult) -> str:
     """Build a concise overview string for the GUI Overview tab (testable headless)."""
     lines: list[str] = [
         f"Application:   {APP_TITLE}",
+        f"Author/Credit: {APP_AUTHOR} ({APP_AUTHOR_URL})",
         f"Source Path:   {result.source_path}",
         f"Source Type:   {result.source_type}",
         "Access Mode:   Strictly Read-Only",
@@ -207,9 +208,13 @@ class McfsAnalyserApp:
         banner.pack(fill=tk.X)
         ttk.Label(
             banner,
-            text=f"{APP_TITLE}  |  Strictly Read-Only: Source images and block devices are never modified or repaired.",
+            text=(
+                f"{APP_TITLE}  |  Author & Credit: {APP_AUTHOR}  |  "
+                "Strictly Read-Only: Source images and block devices are never modified or repaired."
+            ),
             font=("TkDefaultFont", 9, "bold"),
         ).pack(side=tk.LEFT)
+        ttk.Button(banner, text="About", command=self._on_about).pack(side=tk.RIGHT)
 
         # Input & Options Frame
         controls = ttk.LabelFrame(self.root, text="Input Sources & Options", padding=8)
@@ -423,6 +428,17 @@ class McfsAnalyserApp:
         prefix = "[DEVICE]" if target.source_type == "block_device" else "[FILE]"
         self.target_listbox.insert(self._tk.END, f"{prefix} {target.path}")
         self.status_var.set(f"{len(self.targets)} source(s) queued for analysis.")
+
+    def _on_about(self) -> None:
+        from tkinter import messagebox
+
+        messagebox.showinfo(
+            f"About {APP_TITLE}",
+            f"{APP_TITLE}\n"
+            "Strictly Read-Only PlayStation 2 Memory Card File System (MCFS) Structural Analyser\n\n"
+            f"Author & Credit: {APP_AUTHOR}\n"
+            f"Profile: {APP_AUTHOR_URL}",
+        )
 
     def _on_open_files(self) -> None:
         from tkinter import filedialog

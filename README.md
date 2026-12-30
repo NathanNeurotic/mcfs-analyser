@@ -7,6 +7,10 @@
 - Supports both **ECC** (512 + 16 = 528 bytes/page) and **non-ECC** (512 bytes/page) layouts with structural verification and optional manual override.
 - Generates human-readable text reports with field-by-field hexadecimal dumps and optional machine-readable JSON reports.
 
+## Author & Credits
+
+- **Author & Credit**: [Berion](https://www.psx-place.com/members/berion.1431/#about) (PSX-Place)
+
 ## Reference Repositories
 
 All verified structure layouts, offsets, field sizes, endianness, flags, and ECC algorithms were verified directly against:

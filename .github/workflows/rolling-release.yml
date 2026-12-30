@@ -180,6 +180,8 @@ jobs:
           cat <<EOF > release_notes.md
           ## MCFS Analyser v1.0 (Rolling Build)
 
+          Author & Credit: [Berion](https://www.psx-place.com/members/berion.1431/#about)
+
           Automatically built from \`main\` commit \`${SHORT_SHA}\` (${COMMIT_MSG}) on ${BUILD_TIME}.
 
           ### Downloads

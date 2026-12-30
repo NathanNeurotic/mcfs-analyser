@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Optional
 
-from . import APP_TITLE
+from . import APP_AUTHOR, APP_AUTHOR_URL, APP_TITLE
 from .hex_format import format_offset, format_raw_hex, format_structure_section
 from .models import AnalysisResult, DirectoryNode, FatEntryInfo
 
@@ -83,6 +83,7 @@ def render_text_report(result: AnalysisResult, full_tables: bool = False) -> str
     out.append("=" * 78)
     out.append(f"{APP_TITLE} - Structural & Logical Analysis Report")
     out.append("=" * 78)
+    out.append(f"Author / Credit:      {APP_AUTHOR} ({APP_AUTHOR_URL})")
     out.append(f"Source Path:          {result.source_path}")
     out.append(f"Source Type:          {result.source_type}")
     out.append("Access Mode:          Strictly Read-Only (no writes, repairs, or modifications)")
