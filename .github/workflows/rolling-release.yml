@@ -129,6 +129,7 @@ jobs:
           cp packaging/mcfs-analyser.desktop dist/linux-pkg/
           cp README.md dist/linux-pkg/
           chmod +x dist/linux-pkg/mcfs-analyser-linux-x86_64 dist/linux-pkg/mcfs-analyser.desktop
+          touch dist/linux-pkg/*
           tar -czf dist/mcfs-analyser-linux-x86_64.tar.gz -C dist/linux-pkg .
 
       - name: Upload Linux executable artifacts
@@ -162,27 +163,35 @@ jobs:
           sha256sum mcfs-analyser-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
-      - name: Update rolling tag
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -f rolling "${{ github.sha }}"
-          git push -f origin rolling
-
-      - name: Publish or update rolling GitHub Release
+      - name: Recreate rolling tag and GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           SHORT_SHA="${GITHUB_SHA::7}"
           COMMIT_MSG="$(git log -1 --pretty=%s)"
+          COMMIT_DATE="$(git show -s --format='%cI' "${GITHUB_SHA}")"
           BUILD_TIME="$(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+
+          # Delete existing rolling release and tag so GitHub updates publishedAt,
+          # createdAt, tagger timestamp, and Source code archives to match this build.
+          if gh release view rolling >/dev/null 2>&1; then
+            gh release delete rolling --yes --cleanup-tag
+          fi
+          git push origin :refs/tags/rolling >/dev/null 2>&1 || true
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a -f rolling "${GITHUB_SHA}" -m "MCFS Analyser v1.0 (Rolling Build) - ${SHORT_SHA} (${BUILD_TIME})"
+          git push origin refs/tags/rolling
 
           cat <<EOF > release_notes.md
           ## MCFS Analyser v1.0 (Rolling Build)
 
           Author & Credit: [Berion](https://www.psx-place.com/members/berion.1431/#about)
 
-          Automatically built from \`main\` commit \`${SHORT_SHA}\` (${COMMIT_MSG}) on ${BUILD_TIME}.
+          - **Source Commit**: \`${SHORT_SHA}\` (${COMMIT_MSG})
+          - **Source Commit Date**: ${COMMIT_DATE}
+          - **Release Build Time**: ${BUILD_TIME}
 
           ### Downloads
 
@@ -198,17 +207,8 @@ jobs:
           \`\`\`
           EOF
 
-          if gh release view rolling >/dev/null 2>&1; then
-            gh release upload rolling release-assets/* --clobber
-            gh release edit rolling \
-              --title "MCFS Analyser v1.0 (Rolling Build)" \
-              --notes-file release_notes.md \
-              --target main \
-              --latest
-          else
-            gh release create rolling release-assets/* \
-              --title "MCFS Analyser v1.0 (Rolling Build)" \
-              --notes-file release_notes.md \
-              --target main \
-              --latest
-          fi
+          gh release create rolling release-assets/* \
+            --title "MCFS Analyser v1.0 (Rolling Build)" \
+            --notes-file release_notes.md \
+            --target "${GITHUB_SHA}" \
+            --latest
