@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=MCFS Analyser v1.0
+Comment=Read-only PlayStation 2 Memory Card File System (MCFS) structural analyser
+Exec=sh -c '"$(dirname "$1")/mcfs-analyser-linux-x86_64"' _ %k
+Terminal=false
+Categories=Utility;System;

@@ -74,6 +74,11 @@ def build_argument_parser() -> argparse.ArgumentParser:
         help="Include every unused/free IFC and FAT entry in detailed structure output.",
     )
     parser.add_argument(
+        "--gui",
+        action="store_true",
+        help="Launch the graphical user interface (default when started with no arguments).",
+    )
+    parser.add_argument(
         "--version",
         action="version",
         version=APP_TITLE,
@@ -89,6 +94,15 @@ def _write_report_file(path: Path, content: str) -> None:
 def main(argv: Optional[list[str]] = None) -> int:
     parser = build_argument_parser()
     args = parser.parse_args(argv)
+
+    if args.gui:
+        try:
+            from .gui import launch_gui
+
+            return launch_gui(initial_files=args.file or None)
+        except Exception as exc:
+            print(f"Error: Unable to start graphical interface: {exc}", file=sys.stderr)
+            return 1
 
     if not args.file and not args.device and not args.all:
         parser.print_help(sys.stderr)

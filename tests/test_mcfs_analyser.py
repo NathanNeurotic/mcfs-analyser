@@ -529,6 +529,32 @@ class TestMcfsAnalysis(unittest.TestCase):
         self.assertTrue((out_dir / "does_not_exist.mcd_report.txt").is_file())
         self.assertTrue((out_dir / "good.mcd_report.txt").is_file())
 
+    def test_gui_helpers_and_cli_gui_flag(self) -> None:
+        from mcfs.cli import build_argument_parser
+        from mcfs.gui import build_entry_row, build_issue_rows, build_overview_text
+
+        parser = build_argument_parser()
+        parsed = parser.parse_args(["--gui"])
+        self.assertTrue(parsed.gui)
+
+        b = SyntheticMcfsBuilder(size_mb=8, ecc=True)
+        b.populate_sample_tree()
+        img_path = self._write_temp("gui_helper.ps2", b.build_bytes())
+        res = analyse_source(str(img_path))
+
+        overview = build_overview_text(res)
+        self.assertIn(APP_TITLE, overview)
+        self.assertIn("Strictly Read-Only", overview)
+        self.assertIn("VALID", overview)
+
+        issue_rows = build_issue_rows(res)
+        self.assertTrue(all(len(row) == 5 for row in issue_rows))
+
+        save_ent = next(e for e in res.all_directory_entries if e.name == "SAVE.DAT")
+        ent_row = build_entry_row(save_ent)
+        self.assertEqual(ent_row[0], "File")
+        self.assertIn("2,500", ent_row[1])
+
 
 if __name__ == "__main__":
     unittest.main()

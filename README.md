@@ -16,13 +16,34 @@ All verified structure layouts, offsets, field sizes, endianness, flags, and ECC
 - `PCSX2/pcsx2` (`pcsx2/SIO/Memcard/MemoryCardFile.cpp`, `MemoryCardFolder.h`)
 - `ffgriever-pl/Memory-Card-Annihilator` (`MCA/iop/formatter.h`, `formatter.c`)
 
-## Running the Program
+## Downloads (Rolling Build)
 
-Requires Python 3.10+ (standard library only).
+Every merge/push to `main` automatically runs the test suite and publishes updated standalone executables to the **`rolling`** GitHub Release:
+
+- **Windows (x86_64)**: Download `mcfs-analyser-windows-x86_64.exe` and double-click it to open the graphical interface (no command prompt required). You can also invoke it from PowerShell or Command Prompt with CLI arguments.
+- **Linux (x86_64)**:
+  - Download `mcfs-analyser-linux-x86_64.tar.gz`, extract it, and double-click `mcfs-analyser-linux-x86_64` or `mcfs-analyser.desktop` (executable permissions are preserved).
+  - Or download `mcfs-analyser-linux-x86_64` directly and mark it executable (`chmod +x mcfs-analyser-linux-x86_64`).
+
+## Running from Source
+
+Requires Python 3.10+ (standard library only, including `tkinter` for the GUI).
 
 ```bash
+# Launch the graphical interface (default when run with no arguments)
+python mcfs_analyser.py
+python mcfs_analyser.py --gui
+
+# Command-line help and version
 python mcfs_analyser.py --help
 python mcfs_analyser.py --version
+```
+
+### Building Standalone Executables Locally
+
+```bash
+pip install pyinstaller
+pyinstaller --onefile --windowed --clean --noconfirm --name mcfs-analyser --collect-submodules mcfs mcfs_analyser.py
 ```
 
 ### Command-Line Arguments
@@ -36,6 +57,7 @@ python mcfs_analyser.py --version
 | `--format {auto,ecc,non-ecc}` | Explicit manual layout override if automatic ECC/non-ECC detection is ambiguous (default: `auto`). |
 | `--report-format {text,json,both}` | Output format: human-readable `text`, machine-readable `json`, or `both` (default: `text`). |
 | `--full-tables` | Include every unused/free IFC and FAT entry in detailed structure output. |
+| `--gui` | Launch the graphical user interface explicitly. |
 | `--version` | Display `MCFS Analyser v1.0`. |
 
 ### Usage Examples
